@@ -1,5 +1,6 @@
 package com.pluralsight.demo.internship.service;
 
+import com.pluralsight.demo.internship.exception.DuplicateEmailException;
 import com.pluralsight.demo.internship.model.Candidate;
 import com.pluralsight.demo.internship.repository.CandidateRepository;
 import org.springframework.stereotype.Service;
@@ -25,9 +26,24 @@ public class CandidateService {
                 .orElseThrow(() -> new RuntimeException("Candidate not found with id: " + id));
     }
 
+    public List<Candidate> searchByName(String name){
+        return candidateRepository.findByNameContainingIgnoreCase(name);
+    }
+
     public Candidate createCandidate(Candidate candidate) {
+//        if(isDuplicate(candidate.getEmail())){
+//           throw new DuplicateEmailException(candidate.getEmail());
+//        }
+        boolean isDuplicate = candidateRepository.existsByEmailIgnoreCase(candidate.getEmail());
+        if(isDuplicate){
+            throw new DuplicateEmailException(candidate.getEmail());
+        }
         return candidateRepository.save(candidate);
     }
+
+//    public boolean isDuplicate(String email){
+//        return candidateRepository.existsByEmailIgnoreCase(email);
+//    }
 
     public Candidate updateCandidate(Long id, Candidate updatedCandidate) {
         Candidate existing = getCandidateById(id);
